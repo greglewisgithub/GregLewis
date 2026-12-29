@@ -1,4 +1,8 @@
-# Greg Lewis | Modern Analytics Leadership
+# Greg Lewis | Data, Analytics & AI Leadership
+
+**Greg Lewis, MBA**  
+Data & Analytics Leadership | Business Intelligence | Data Engineering | Enterprise AI  
+[LinkedIn](https://www.linkedin.com/in/gregmlewis/)
 
 <p align="left">
   <a href="https://www.postgresql.org/docs/" target="_blank"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Analytics%20Engineering-336791?logo=postgresql&logoColor=white"></a>
@@ -9,27 +13,9 @@
 
 ## From data to metrics that impact the bottom line.
 
-This repository showcases how to approach analytics as a business leader, translating messy operational workflows into decision-grade data products, KPI frameworks, and deployment-ready SQL pipelines.
+I use analytics to help businesses understand where performance is falling short, why it is happening, and what they can do about it. The examples here cover KPI design, SQL data modeling, operational reporting and the preparation of data for AI-assisted analysis.
 
-For businesses needing to step into the modern age of data, these examples reflect a rock-solid way to minimize noise and maximize change:
-
-Strategic mindset:
-- **Executive-minded analytics strategy** tied to business outcomes.
-- **Hands-on analytics engineering** across staging, intermediate, fact, and metric layers.
-- **Operational performance management** for revenue, service, and process improvement teams.
-- **Data quality and deployment discipline** that supports scalable, trustworthy reporting.
-- **Cross-functional thinking** across finance, operations, sales, and healthcare revenue cycle domains.
-
-Mission critical deliverables:
-- KPI architectures for executive dashboards.
-- Funnel and pipeline analytics for go-to-market teams.
-- Revenue cycle / denial / claims analytics for healthcare operators.
-- SLA, workflow, and throughput measurement for operational teams.
-- Production-ready SQL assets and repeatable deployment patterns.
-
----
-
-## What is in here:
+## Projects
 
 ### 1) Revenue Cycle Management analytics
 The `RCM` project models the healthcare claims lifecycle, denial categorization, and root-cause analysis needed to improve collections, reduce write-offs, and prioritize interventions. It includes:
@@ -37,7 +23,7 @@ The `RCM` project models the healthcare claims lifecycle, denial categorization,
 - staging and intermediate transformations for claims, payments, and denials.
 - fact tables for claims lifecycle and denial analytics.
 - a prioritization query for identifying the highest-impact denial interventions.
-- automated data-quality checks and deployment scripts for production execution.
+- automated data-quality checks and deployment scripts for repeatable execution.
 
 **Representative assets:**
 - [`RCM/fct_claims_lifecycle.sql`](./RCM/fct_claims_lifecycle.sql)
@@ -46,7 +32,7 @@ The `RCM` project models the healthcare claims lifecycle, denial categorization,
 - [`RCM/data_quality_tests.sql`](./RCM/data_quality_tests.sql)
 
 ### 2) Sales Operations and pipeline performance analytics
-The `Sales Ops` project demonstrates a clean analytics stack for pipeline visibility, conversion performance, rep productivity, and RFP execution. It includes:
+The `Sales Ops` project demonstrates SQL models for pipeline visibility, conversion performance, rep productivity, and RFP execution. It includes:
 
 - staging models for leads, opportunities, accounts, activities, quota, and RFPs.
 - intermediate models for enriched pipeline, funnel conversion, rep productivity, and RFP lifecycle analysis.
@@ -65,7 +51,7 @@ The `Finance Ops` project bridges pipeline planning to realized outcomes through
 - staging models for bookings, forecast snapshots, quota, budget, and actual financials.
 - intermediate models for forecast blending, bookings-to-quota reconciliation, ARR/MRR movement, revenue leakage, and cash conversion analysis.
 - fact and aggregate metric tables at monthly and quarterly grains for executive operating reviews, including forecast accuracy by segment/rep/region.
-- SQL tests and deployment automation for repeatable production rollouts.
+- SQL tests and deployment automation for repeatable deployments.
 
 **Representative assets:**
 - [`Finance Ops/sql/03_marts/fct_revenue_forecast_lifecycle.sql`](./Finance%20Ops/sql/03_marts/fct_revenue_forecast_lifecycle.sql)
@@ -106,60 +92,35 @@ This is a synthetic reference implementation, not an official CMS/HEDIS measure 
 
 ---
 
-## Leadership lens: what businesses should see here
+## My approach to analytics
 
-This repository is intentionally structured to show more than technical competence. It reflects how I think about analytics leadership at scale:
+I start with the business question, then work backward to the data. Before building a dashboard or giving an AI tool access to a warehouse, I want to know how the metrics are defined, whether the underlying data reconciles, and who should be able to see it.
 
-### Business alignment first
-Each data product is tied to a real operational question such as:
-- Where is revenue leaking?
-- Which workflows are slowing speed-to-close?
-- Which teams are hitting SLA and throughput expectations?
-- Which interventions will generate the biggest financial return?
+That applies whether the problem is revenue leakage, forecast accuracy, sales conversion or healthcare utilization. I also care about what happens after delivery: who owns the metrics, how changes are tested, and whether the business actually uses the reporting.
 
-### Metrics that drive action
-These models go beyond descriptive reporting. They are designed to surface:
-- performance flags,
-- operational bottlenecks,
-- conversion rates,
-- recovery opportunities,
-- capacity and productivity signals,
-- and decision-ready aggregates for executive review.
+## Technical capabilities
 
-### Repeatable operating model
-A strong analytics function needs more than dashboards. This repo includes patterns for:
-- standardized SQL layering,
-- indexing and performance considerations,
-- deployment scripting,
-- test execution,
-- and pipeline orchestration through Bitbucket Pipelines.
-
-### Cross-functional credibility
-The examples span domains that require partnering with stakeholders in:
-- sales leadership,
-- operations,
-- finance,
-- revenue cycle teams,
-- and executive leadership.
-
-That is the level where I add the most value: connecting strategy, process, analytics, and adoption.
-
----
-
-## Core capabilities represented in this repo
-
-| Capability | Evidence in repository |
+| Area | Examples in this repository |
 |---|---|
-| Analytics strategy | KPI marts and business-rule flags designed for operational decision-making |
-| Analytics engineering | Modular SQL architecture across staging, intermediate, and mart layers |
-| Revenue cycle analytics | Claims lifecycle, denial categorization, recovery analysis, and root-cause prioritization |
-| Sales / GTM analytics | Funnel conversion, pipeline performance, rep productivity, and RFP operations |
-| Finance operations analytics | Bookings-vs-forecast, quota attainment, ARR/MRR movement, revenue leakage, budget-vs-actual variance, and cash conversion timing |
-| Data quality management | SQL-based data quality tests and monitoring inserts |
-| Deployment discipline | Shell-based deployment scripts and Bitbucket pipeline definitions |
-| Executive reporting readiness | Aggregations at daily, weekly, monthly, and quarterly grains |
-| AI-ready semantic modeling | Governed SQL metric contracts, native Snowflake and Databricks semantics, BI integration and natural-language benchmarks |
-| AI-ready healthcare intelligence | Time-aware eligibility, clinical terminology, readmission follow-up, aggregated clinical and claim analytics, audience permissions and adversarial validation |
+| Analytics engineering | SQL, PostgreSQL, layered ELT, fact tables, indexing and aggregation |
+| Business intelligence | KPI definitions, executive scorecards, Tableau and Power BI authoring specifications |
+| Warehouse and lakehouse semantics | Snowflake semantic views, Databricks metric views, metric registries and grain-safe SQL |
+| Natural-language reporting | Natural-language-to-SQL evaluation questions and reference calculations |
+| AI governance and security | Least-privilege roles, audience-specific data access, aggregate-only healthcare reporting |
+| Data quality | Schema checks, metric reconciliation, edge cases and adversarial SQL tests |
+| Deployment | GitHub Actions, Bitbucket Pipelines and Bash |
+
+## Testing and deployment
+
+[![RCM SQL tests](https://github.com/greglewisgithub/GregLewis/actions/workflows/rcm-sql.yml/badge.svg?branch=main)](https://github.com/greglewisgithub/GregLewis/actions/workflows/rcm-sql.yml)
+[![Sales Ops SQL tests](https://github.com/greglewisgithub/GregLewis/actions/workflows/sales-ops-sql.yml/badge.svg?branch=main)](https://github.com/greglewisgithub/GregLewis/actions/workflows/sales-ops-sql.yml)
+[![Finance Ops SQL tests](https://github.com/greglewisgithub/GregLewis/actions/workflows/finance-ops-sql.yml/badge.svg?branch=main)](https://github.com/greglewisgithub/GregLewis/actions/workflows/finance-ops-sql.yml)
+[![Enterprise AI SQL tests](https://github.com/greglewisgithub/GregLewis/actions/workflows/enterprise-ai-sql.yml/badge.svg?branch=main)](https://github.com/greglewisgithub/GregLewis/actions/workflows/enterprise-ai-sql.yml)
+[![Healthcare AI SQL tests](https://github.com/greglewisgithub/GregLewis/actions/workflows/healthcare-ai-sql.yml/badge.svg?branch=main)](https://github.com/greglewisgithub/GregLewis/actions/workflows/healthcare-ai-sql.yml)
+
+Each of the five projects includes automated PostgreSQL testing through GitHub Actions. The tests use synthetic data to check SQL execution, data quality, metric calculations and repeat deployments. The AI projects also test access controls and governance rules.
+
+The PostgreSQL implementations are tested in CI. Snowflake and Databricks definitions and Power BI/Tableau specifications are included as platform-specific examples; they have not been validated in live platform environments. The natural-language benchmarks provide a basis for evaluating AI-generated queries, not evidence of a completed live LLM evaluation.
 
 ---
 
@@ -167,6 +128,7 @@ That is the level where I add the most value: connecting strategy, process, anal
 
 ```text
 GregLewis/
+├── .github/workflows/ (automated SQL tests)
 ├── AI-Ready Analytics/
 │   ├── warehouse/lakehouse SQL layers and governed semantic views
 │   ├── native platform models and BI integration specifications
@@ -183,7 +145,7 @@ GregLewis/
 ├── RCM/
 │   ├── staging + intermediate + mart SQL for claims / denials / payments
 │   ├── data quality tests
-│   ├── production deployment script
+│   ├── deployment script
 │   └── analysis query for denial intervention prioritization
 ├── Sales Ops/
 │   ├── staging + intermediate + mart SQL for pipeline / RFP / productivity analytics
@@ -195,68 +157,19 @@ GregLewis/
 
 ---
 
-## How this helps businesses
+## Where to start
 
-If you are hiring for a senior analytics leader or engaging a consultant, this portfolio reflects the type of outcomes I help create:
+If you only have time to review a few files, these are the ones I would suggest.
 
-### Can be built:
-Create or scale an analytics function that:
-- aligns roadmaps to business priorities,
-- improves trust in KPI reporting,
-- creates stronger visibility into operational performance,
-- upgrades reporting from reactive to decision-driving,
-- and establishes better partnership between analytics and the business.
+| Example | What it covers |
+|---|---|
+| [Enterprise metric registry](./AI-Ready%20Analytics/sql/03_semantic/metric_registry.sql) | Consistent business metric definitions |
+| [Snowflake semantic views](./AI-Ready%20Analytics/platforms/snowflake/semantic_views.sql) | Warehouse semantic modeling |
+| [Databricks metric views](./AI-Ready%20Analytics/platforms/databricks/metric_views.sql) | Lakehouse semantic modeling |
+| [Natural-language benchmarks](./AI-Ready%20Analytics/nlp/benchmark_questions.csv) | Evaluation of natural-language reporting |
+| [PostgreSQL access controls](./AI-Ready%20Analytics/sql/04_governance/postgres_access.sql) | Role-based security |
+| [Healthcare readmission model](./Healthcare%20AI%20Analytics/sql/02_marts/fct_readmissions.sql) | Clinical cohort logic and follow-up |
+| [Finance forecast lifecycle](./Finance%20Ops/sql/03_marts/fct_revenue_forecast_lifecycle.sql) | Financial forecasting |
+| [Denial root-cause analysis](./RCM/denial_root_cause_priority.sql) | Prioritizing operational interventions |
 
-### Can be delivered:
-Implement:
-- KPI framework design,
-- data model redesign,
-- SQL pipeline modernization,
-- Tableau / BI-ready semantic layers,
-- workflow and SLA analytics,
-- revenue integrity and denial performance analytics,
-- and operating reviews that connect data to action plans.
-
----
-
-## Highlighted technologies and practices
-
-- **SQL / PostgreSQL** for transformation and analytics modeling.
-- **Layered ELT design** using staging, intermediate, and mart patterns.
-- **Operational KPI modeling** for executive and manager-level scorecards.
-- **CI/CD** with Bitbucket Pipelines.
-- **Deployment scripting** with Bash.
-- **BI-consumption readiness** for tools such as Power BI, Tableau, Looker, ThoughtSpot, QuickSights, Alteryx, and Informatica.
-
----
-
-## A few strong examples to review first
-
-If you only review a handful of files, start here:
-
-1. **Healthcare claims lifecycle fact model**  
-   [`RCM/fct_claims_lifecycle.sql`](./RCM/fct_claims_lifecycle.sql)
-2. **Denial analytics fact model**  
-   [`RCM/fct_denial_analytics.sql`](./RCM/fct_denial_analytics.sql)
-3. **Denial intervention prioritization analysis**  
-   [`RCM/denial_root_cause_priority.sql`](./RCM/denial_root_cause_priority.sql)
-4. **Sales pipeline lifecycle fact model**  
-   [`Sales Ops/sql/03_marts/fct_sales_pipeline_lifecycle.sql`](./Sales%20Ops/sql/03_marts/fct_sales_pipeline_lifecycle.sql)
-5. **Daily Sales Ops KPI model**  
-   [`Sales Ops/sql/03_marts/metrics_salesops_daily.sql`](./Sales%20Ops/sql/03_marts/metrics_salesops_daily.sql)
-6. **Sales Ops deployment automation**  
-   [`Sales Ops/scripts/deploy_salesops.sh`](./Sales%20Ops/scripts/deploy_salesops.sh)
-7. **Finance Ops forecast lifecycle fact model**  
-   [`Finance Ops/sql/03_marts/fct_revenue_forecast_lifecycle.sql`](./Finance%20Ops/sql/03_marts/fct_revenue_forecast_lifecycle.sql)
-8. **Finance Ops monthly KPI model**  
-   [`Finance Ops/sql/03_marts/metrics_financeops_monthly.sql`](./Finance%20Ops/sql/03_marts/metrics_financeops_monthly.sql)
-
----
-
-## Final note
-
-This is a portfolio repository, but it is also a statement about how to deliver powerful, high-impact simplicity from disparate and complex data sources:
-
-> Build analytics that hold up under scrutiny, drive operations, and scale with growth.
-
-These are metrics that operate comfortably in both the **boardroom conversation** and the **SQL details underneath it**.
+I've spent much of my career working between business leaders and technical teams. I am equally comfortable discussing financial performance with executives and working through the SQL behind the numbers. These projects reflect that combination.
