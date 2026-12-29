@@ -35,6 +35,13 @@ CREATE TABLE IF NOT EXISTS ai_bronze.crm_opportunity_snapshot (
     probability DECIMAL(5,4) NOT NULL,
     source_version INTEGER NOT NULL
 );
+-- Manifest is the publication contract, not an inferred maximum row date.
+CREATE TABLE IF NOT EXISTS ai_bronze.crm_snapshot_manifest (
+    snapshot_date DATE NOT NULL,
+    expected_opportunities INTEGER NOT NULL,
+    load_state VARCHAR(20) NOT NULL
+);
+DELETE FROM ai_bronze.crm_snapshot_manifest;
 DELETE FROM ai_bronze.crm_customer;
 DELETE FROM ai_bronze.erp_order_line;
 DELETE FROM ai_bronze.finance_target;
@@ -81,4 +88,8 @@ INSERT INTO ai_bronze.crm_opportunity_snapshot VALUES
  ('P03','C03','2026-02-28','2026-03-15','OPEN',800,0.5,1),
  ('P04','C04','2026-02-28','2026-03-17','OPEN',600,0.25,1),
  ('P05','C05','2026-02-28','2026-02-25','WON',1000,1,1),
- ('P06','C06','2026-02-28','2026-03-19','OPEN',200,0.75,1);
+ ('P06','C06','2026-02-28','2026-03-19','OPEN',200,0.75,1),
+ -- Newer but incomplete extract: never publish as the current portfolio.
+ ('P03','C03','2026-03-01','2026-03-15','OPEN',999,0.5,1);
+INSERT INTO ai_bronze.crm_snapshot_manifest VALUES
+ ('2026-01-31',2,'COMPLETE'),('2026-02-28',6,'COMPLETE'),('2026-03-01',6,'LOADING');

@@ -14,6 +14,7 @@ pipelines:
           - cd "AI-Ready Analytics"
           - bash scripts/deploy.sh
           - bash scripts/deploy.sh
+          - psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/04_governance/postgres_access.sql
 definitions:
   services:
     postgres:

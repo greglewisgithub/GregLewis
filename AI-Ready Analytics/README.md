@@ -1,38 +1,28 @@
 # AI-Ready Enterprise Analytics
 
-A SQL-first reference implementation for transforming enterprise warehouse and lakehouse data into governed, natural-language-queryable analytical products. A fictitious enterprise combines CRM opportunities, ERP sales and financial targets. Zero Python; the business logic lives in SQL.
+SQL-first warehouse/lakehouse preparation for governed natural-language analytics. Fictional CRM opportunities, ERP sales and finance targets. Zero Python. Policy 2.0 adds aggregate-only AI access, explicit regional scope, manifest-backed pipeline readiness and adversarial validation while preserving baseline commercial KPIs.
 
-## Business questions
+## Business questions and data products
 
-- What is net sales by month, region and product, and how does it compare to plan?
-- How many orders did we actually complete, and what is average order value?
-- What is open and weighted pipeline at the latest portfolio snapshot?
-- Can the AI and BI interfaces produce the same answer, respect data grain and refuse unsupported requests?
+- Revenue by month, region and segment, completed orders and weighted average order value.
+- Product sales mix (dollars only; order counts and AOV are not supported across product families).
+- Actual versus target at month-region grain, including missing and zero plans, plan-only periods, target-key coverage and untargeted actuals.
+- Open/weighted pipeline and closed-deal win rate at the latest validated complete portfolio snapshot.
 
-## Architecture and operating model
+Bronze -> Silver -> Gold -> private reconciliation detail -> four approved aggregate semantic views -> native AI/BI. Separate East-only views contain no transaction identifiers and are the only sources for the restricted role. See ARCHITECTURE.md and sql/03_semantic/metric_registry.sql (12 metrics; eight subject/audience contracts).
 
-Bronze (versioned raw sources) -> Silver (normalized and deduplicated) -> Gold (conformed dimensions and facts) -> semantic views and metric registry -> native AI / BI. The semantic views establish three focused subject areas: completed revenue, month-region target attainment and latest opportunity snapshot. No raw customer names enter the consumption layer. See ARCHITECTURE.md for grain, identity and lineage.
+## PostgreSQL reference
 
-## Quick start: reference PostgreSQL
-
-Create an empty disposable database, install PostgreSQL client tools, then from this folder run:
+Use an empty disposable database, PostgreSQL 16 client/server and:
 
     export DATABASE_URL='postgresql://localhost/ai_demo'
     bash scripts/deploy.sh
 
-This seeds synthetic data, builds all SQL layers and runs two acceptance suites transactionally. Run it twice to check rerun behavior. Do not use this fixture against a production database. Both SQL test files return zero rows if the model is valid. Optional PostgreSQL access-control examples are in sql/04_governance.
+Deployment and 33 data-quality rules, 46 metric assertions, and 10 rollback mutation scenarios execute transactionally. Run twice to check repeatability. Optional administrator-run hardening (only in the isolated database):
 
-## Explore
+    psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/04_governance/postgres_access.sql
 
-- sql/00_setup: demo schemas and seeded CRM, ERP and financial sources.
-- sql/01_staging and sql/02_marts: normalization, dimensions, facts and snapshots.
-- sql/03_semantic: subject views and SQL metric registry.
-- platforms: Snowflake native semantic views/Cortex Analyst, Databricks metric views/Genie, Power BI and Tableau implementations.
-- nlp: canonical SQL, natural language training/holdout questions, answer and evaluation contract.
-- tests: integrity, grain, financial reconciliation and expected fixture results.
-- scripts and bitbucket-pipelines.yml: repeatable SQL deployment and CI example.
-
-Start with sql/03_semantic/target_attainment.sql for grain-safe cross-domain reporting, sql/03_semantic/metric_registry.sql for shared definitions, and tests/metric_reconciliation.sql for verification. Then review nlp/benchmark_questions.csv.
+ai_demo_reader now grants enterprise aggregates only, not private revenue/pipeline details. ai_east_reader sees East views and scoped contract; it cannot inherit enterprise access. The script revokes PUBLIC and prior project grants, applies regional security barriers and checks effective rights. Provision actual login identities separately.
 
 ## Expected fixture results
 
@@ -41,20 +31,26 @@ Start with sql/03_semantic/target_attainment.sql for grain-safe cross-domain rep
 | Gross completed revenue | USD 3,050 |
 | Discounts / returns | USD 185 / 320 |
 | Net revenue | USD 2,545 |
-| Completed orders | 8 |
-| Average order value | USD 318.125 |
+| Completed orders / average order value | 8 / USD 318.125 |
 | January / February net sales | USD 1,180 / 1,365 |
-| Q1 sales target | USD 4,000 |
-| Q1 target attainment | 63.625% |
+| Q1 target / attainment | USD 4,000 / 63.625% |
+| Target-key coverage / untargeted actual | 100% / USD 0 |
 | Open / weighted pipeline (2026-02-28) | USD 1,600 / 700 |
 | Latest closed-deal win rate | 66.6667% |
+| Authorized East revenue / order count / weighted pipeline | USD 1,485 / 4 / USD 400 |
 
-March is a planned month with no observed revenue. This is a small deterministic fixture, not real business performance or a production forecast.
+March is planned but has no observed sales. A newer March 1 pipeline extract is LOADING and excluded; false completion must fail. This synthetic fixture is not performance or a forecast.
 
-## Platform status
+## Review first
 
-The relational contracts, SQL tests and synthetic data are the reference. The native warehouse semantic statements and BI authoring specifications are included, but their compilation and actual AI answer accuracy require appropriate cloud/workspace licenses and have not been asserted here. See platforms/deployment.md for integration steps, reconciliation and platform-specific security. The BI instructions are not exported workbooks or live configurations.
+- sql/03_semantic/revenue.sql: private detail versus safe subject aggregates.
+- sql/03_semantic/target_attainment.sql: grain-safe plan comparison.
+- sql/03_semantic/pipeline.sql: validated snapshot manifest.
+- sql/04_governance/postgres_access.sql: enterprise/East least-privilege grants.
+- tests/adversarial.sql: duplicate, orphan, currency/amount, grain, partial snapshot, missing/zero target and revised order scenarios.
+- nlp/benchmark_questions.csv: 30 authorisation-aware natural language examples (10 training, 20 holdout); 18 canonical SQL queries and grounded answer contract.
+- platforms: native Snowflake Cortex Analyst and Databricks Genie metric definitions, Power BI/Tableau authoring and release guidance.
 
-## Validation performed
+## Validation
 
-The deterministic core was executed twice using an in-memory SQLite compatibility harness (schema qualifiers flattened, DATE casts represented as ISO strings, and replace-view syntax adapted). Both SQL suites returned zero violations on both runs; all 12 canonical reference queries matched expected fixture outputs. A deliberately duplicated target was detected by the grain tests. This is a portable logic check, not a PostgreSQL or native cloud execution report. The included PostgreSQL deployment and CI configuration provide the next validation step.
+Local adapted SQLite execution passed twice: zero baseline violations, 18 expected canonical outputs, 10 equivalent rollback mutation checks and restoration. The project includes a PostgreSQL 16 GitHub Actions workflow with real allowed/denied role queries and repeat deployments. Native cloud compilation and live LLM/BI accuracy still require actual platform workspaces. No production credentials, client data or live AI deployment included.

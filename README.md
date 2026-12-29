@@ -77,7 +77,7 @@ The `Finance Ops` project bridges pipeline planning to realized outcomes through
 - [`Finance Ops/scripts/deploy_financeops.sh`](./Finance%20Ops/scripts/deploy_financeops.sh)
 
 ### 4) AI-ready enterprise analytics and semantic modeling
-The [`AI-Ready Analytics`](./AI-Ready%20Analytics/) project demonstrates SQL-first preparation of warehouse and lakehouse data for governed AI and natural-language business reporting. It includes layered synthetic CRM, ERP and finance models; grain-safe revenue, target and pipeline semantics; a metric registry; native Snowflake and Databricks semantic definitions; and Power BI/Tableau authoring specifications. Reference questions, expected answers and SQL acceptance tests demonstrate how to validate AI-driven reporting before release.
+The [`AI-Ready Analytics`](./AI-Ready%20Analytics/) project demonstrates SQL-first preparation of warehouse and lakehouse data for governed AI and natural-language business reporting. It includes layered synthetic CRM, ERP and finance models; grain-safe aggregate revenue, product, target and manifest-validated pipeline subjects; a metric registry and audience-specific source contract; native Snowflake and Databricks semantic definitions; and Power BI/Tableau authoring specifications. Separate enterprise and East-only access roles, rollback adversarial testing, natural-language holdout questions and PostgreSQL CI demonstrate how to validate AI-driven reporting and permissions before release.
 
 **Representative assets:**
 - [Grain-safe actual vs target semantic view](./AI-Ready%20Analytics/sql/03_semantic/target_attainment.sql)
@@ -86,6 +86,8 @@ The [`AI-Ready Analytics`](./AI-Ready%20Analytics/) project demonstrates SQL-fir
 - [Databricks metric views](./AI-Ready%20Analytics/platforms/databricks/metric_views.sql)
 - [Natural-language evaluation questions](./AI-Ready%20Analytics/nlp/benchmark_questions.csv)
 - [SQL metric reconciliation tests](./AI-Ready%20Analytics/tests/metric_reconciliation.sql)
+- [Least-privilege audience roles](./AI-Ready%20Analytics/sql/04_governance/postgres_access.sql)
+- [Adversarial SQL mutation tests](./AI-Ready%20Analytics/tests/adversarial.sql)
 
 ### 5) Healthcare intelligence and AI-ready clinical analytics
 The [`Healthcare AI Analytics`](./Healthcare%20AI%20Analytics/) project integrates synthetic EHR, payer eligibility, clinical observations and claim-line data into governed SQL semantic products. It demonstrates source identity reconciliation, time-specific payer/provider attribution, utilization, an illustrative 30-day readmission proxy, HbA1c test evidence, and financial claim analytics. Aggregate-only data products, separated access roles, native Snowflake/Databricks metric definitions, Power BI/Tableau authoring recipes and natural-language evaluation questions support trusted AI-enabled reporting.

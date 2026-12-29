@@ -1,0 +1,101 @@
+name: Enterprise AI SQL acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AI-Ready Analytics/**'
+      - '.github/workflows/enterprise-ai-sql.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ai_demo
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo_ci_only
+        options: >-
+          --health-cmd "pg_isready -U demo -d ai_demo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://demo:demo_ci_only@127.0.0.1:5432/ai_demo
+    defaults:
+      run:
+        working-directory: AI-Ready Analytics
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Baseline and mutation tests; repeat deployment
+        run: |
+          bash scripts/deploy.sh
+          bash scripts/deploy.sh
+      - name: Apply and verify role permissions
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/04_governance/postgres_access.sql
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/04_governance/postgres_access.sql
+          # Ephemeral logins in the CI-only database; never production identities.
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "CREATE ROLE ai_ci_east_login LOGIN PASSWORD 'ci_only' IN ROLE ai_east_reader; CREATE ROLE ai_ci_enterprise_login LOGIN PASSWORD 'ci_only' IN ROLE ai_demo_reader;"
+      - name: Approved queries under effective identity
+        run: |
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_demo_reader; SELECT SUM(net_revenue)=2545 AND SUM(completed_orders)=8 FROM ai_semantic.revenue_monthly;")
+          test "$result" = t
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_east_reader; SELECT SUM(net_revenue)=1485 AND SUM(completed_orders)=4 AND COUNT(*) FILTER (WHERE region<>'EAST')=0 FROM ai_semantic.revenue_monthly_east;")
+          test "$result" = t
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_east_reader; SELECT SUM(weighted_pipeline)=400 AND COUNT(*) FILTER (WHERE region<>'EAST')=0 FROM ai_semantic.pipeline_summary_east;")
+          test "$result" = t
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_east_reader; SELECT COUNT(*)=4 AND COUNT(*) FILTER (WHERE audience<>'EAST')=0 FROM ai_governance.regional_subject_contract;")
+          test "$result" = t
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_east_reader; SELECT SUM(target_amount)=1900 AND COUNT(*) FILTER (WHERE region<>'EAST')=0 FROM ai_semantic.target_attainment_east;")
+          test "$result" = t
+          result=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "SET ROLE ai_east_reader; SELECT SUM(net_revenue)=1485 AND COUNT(*) FILTER (WHERE region<>'EAST')=0 FROM ai_semantic.revenue_product_east;")
+          test "$result" = t
+      - name: Denied detail, enterprise scope, escalation and write
+        run: |
+          deny() {
+            if psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -c "$1"; then
+              echo 'Unexpected access granted'; exit 1
+            fi
+          }
+          deny 'SET ROLE ai_demo_reader; SELECT * FROM ai_bronze.crm_customer;'
+          deny 'SET ROLE ai_demo_reader; SELECT * FROM ai_semantic.revenue;'
+          deny 'SET ROLE ai_demo_reader; SELECT * FROM ai_semantic.pipeline;'
+          deny 'SET ROLE ai_east_reader; SELECT * FROM ai_semantic.revenue_monthly;'
+          deny 'SET ROLE ai_east_reader; SELECT * FROM ai_semantic.revenue_product;'
+          deny 'SET ROLE ai_east_reader; SELECT * FROM ai_semantic.target_attainment;'
+          deny 'SET ROLE ai_east_reader; SELECT * FROM ai_semantic.pipeline_summary;'
+          deny 'SET ROLE ai_east_reader; SELECT * FROM ai_governance.subject_contract;'
+          deny 'BEGIN; SET ROLE ai_demo_reader; UPDATE ai_governance.metric_registry SET display_name=display_name; ROLLBACK;'
+      - name: Restricted login cannot escalate
+        run: |
+          east=postgresql://ai_ci_east_login:ci_only@127.0.0.1:5432/ai_demo
+          result=$(psql "$east" -X -Atq -v ON_ERROR_STOP=1 -c "SELECT SUM(net_revenue)=1485 FROM ai_semantic.revenue_monthly_east;")
+          test "$result" = t
+          if psql "$east" -X -q -v ON_ERROR_STOP=1 -c 'SET ROLE ai_demo_reader; SELECT * FROM ai_semantic.revenue_monthly;'; then
+            echo 'Restricted login unexpectedly escalated'; exit 1
+          fi
+      - name: Canonical SQL as actual audience logins
+        run: |
+          enterprise=postgresql://ai_ci_enterprise_login:ci_only@127.0.0.1:5432/ai_demo
+          east=postgresql://ai_ci_east_login:ci_only@127.0.0.1:5432/ai_demo
+          # Separate tagged query blocks; no combined cross-audience context.
+          awk '/^-- (Q10|H07|H10):/{r=1;next} /^-- (Q[0-9][0-9]|H[0-9][0-9]):/{r=0} !r{print}' nlp/verified_queries.sql |
+            psql "$enterprise" -X -v ON_ERROR_STOP=1
+          awk '/^-- (Q10|H07|H10):/{r=1;next} /^-- (Q[0-9][0-9]|H[0-9][0-9]):/{r=0} r{print}' nlp/verified_queries.sql |
+            psql "$east" -X -v ON_ERROR_STOP=1

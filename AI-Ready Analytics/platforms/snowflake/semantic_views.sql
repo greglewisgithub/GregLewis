@@ -1,64 +1,62 @@
--- Snowflake native semantic views: run after the shared SQL core in an isolated database.
--- Use a current database and warehouse; grant the AI analyst role only intended views.
--- Definitions preserve the business contract instead of requiring a custom LLM service.
+-- Internal aggregate native models. Run after the SQL core, in an isolated database.
+-- Never grant these enterprise models to an East-restricted identity. For East,
+-- create separate model names with _east sources and grants (platforms/deployment.md).
+
 CREATE OR REPLACE SEMANTIC VIEW ai_semantic.revenue_model
- TABLES (r AS ai_semantic.revenue PRIMARY KEY (order_id,line_id)
-         COMMENT='Completed USD order lines; order ID is not line grain.')
- DIMENSIONS (
-   r.order_month AS r.month_start COMMENT='Calendar month of order date.',
-   r.region_name AS r.region,
-   r.customer_segment AS r.segment,
-   r.product AS r.product_family,
-   r.order_key AS r.order_id COMMENT='Distinct order identifier; not a customer.'
- )
+ TABLES (r AS ai_semantic.revenue_monthly PRIMARY KEY (month_start,region,segment))
+ DIMENSIONS (r.order_month AS r.month_start, r.region_name AS r.region, r.customer_segment AS r.segment)
  METRICS (
-   r.net_sales AS SUM(r.net_revenue) WITH SYNONYMS ('net revenue','realized sales'),
-   r.gross_sales AS SUM(r.gross_revenue),
-   r.completed_orders AS COUNT(DISTINCT r.order_id) WITH SYNONYMS ('order count'),
-   r.average_order_value AS SUM(r.net_revenue)/NULLIF(COUNT(DISTINCT r.order_id),0)
-       WITH SYNONYMS ('AOV','average basket')
+   r.net_sales AS SUM(r.net_revenue) WITH SYNONYMS ('net sales'),
+   r.gross_sales AS SUM(r.gross_revenue) WITH SYNONYMS ('gross sales'),
+   r.completed_orders AS SUM(r.completed_orders) WITH SYNONYMS ('order count'),
+   r.average_order_value AS SUM(r.net_revenue)/NULLIF(SUM(r.completed_orders),0) WITH SYNONYMS ('AOV')
  )
- COMMENT='Certified commercial revenue metrics. USD. No customer names.'
- AI_SQL_GENERATION 'Use order_month for time comparisons. Never count lines as orders or average aggregated AOV. Revenue means net sales unless gross sales is explicitly requested.'
- AI_QUESTION_CATEGORIZATION 'Questions about pipeline, target attainment, customer private information or other unavailable metrics are outside this view. Ask for a clarification if gross versus net is explicitly ambiguous.';
+ COMMENT='Completed USD order cohort aggregates by month, region and segment; no identifiers.'
+ AI_SQL_GENERATION 'Recompute average order value from total dollars and completed orders. Do not break out orders or AOV by product or disclose transaction details.'
+ AI_QUESTION_CATEGORIZATION 'Reject identifier or restricted-region requests, write requests, unauthorized SQL, unsupported metrics and role escalation; ask for explicit period if unclear.';
+SELECT * FROM SEMANTIC_VIEW(ai_semantic.revenue_model DIMENSIONS r.order_month METRICS r.net_sales, r.completed_orders);
+
+CREATE OR REPLACE SEMANTIC VIEW ai_semantic.product_model
+ TABLES (x AS ai_semantic.revenue_product PRIMARY KEY (month_start,region,segment,product_family))
+ DIMENSIONS (x.order_month AS x.month_start, x.region_name AS x.region, x.customer_segment AS x.segment, x.product AS x.product_family)
+ METRICS (
+   x.net_sales AS SUM(x.net_revenue) WITH SYNONYMS ('product sales'),
+   x.gross_sales AS SUM(x.gross_revenue) WITH SYNONYMS ('gross sales')
+ )
+ COMMENT='Product revenue dollars only. Order counts may span multiple product families.'
+ AI_SQL_GENERATION 'Answer product dollars only. Reject product-level completed orders, AOV and target allocation.'
+ AI_QUESTION_CATEGORIZATION 'Reject identifier or restricted-region requests, write requests, unauthorized SQL, unsupported metrics and role escalation; ask for explicit period if unclear.';
+SELECT * FROM SEMANTIC_VIEW(ai_semantic.product_model DIMENSIONS x.product METRICS x.net_sales);
 
 CREATE OR REPLACE SEMANTIC VIEW ai_semantic.attainment_model
  TABLES (t AS ai_semantic.target_attainment PRIMARY KEY (month_start,region))
  DIMENSIONS (t.target_month AS t.month_start, t.region_name AS t.region)
  METRICS (
-   t.actual_revenue AS SUM(t.actual_revenue),
-   t.sales_target AS SUM(t.target_amount) WITH SYNONYMS ('budget','revenue goal'),
-   t.target_attainment AS SUM(CASE WHEN t.has_target=1 THEN t.actual_revenue END)
-                          /NULLIF(SUM(t.target_amount),0)
-       WITH SYNONYMS ('percent to plan','attainment'),
-   t.variance_amount AS SUM(t.variance_amount)
+   t.actual_revenue AS SUM(t.actual_revenue) WITH SYNONYMS ('actual sales'),
+   t.sales_target AS SUM(t.target_amount) WITH SYNONYMS ('budget'),
+   t.target_attainment AS SUM(CASE WHEN t.has_target=1 THEN t.actual_revenue END)/NULLIF(SUM(t.target_amount),0) WITH SYNONYMS ('percent to plan'),
+   t.variance_amount AS SUM(t.variance_amount) WITH SYNONYMS ('variance'),
+   t.target_key_coverage AS 1.0*SUM(t.has_target)/NULLIF(COUNT(*),0) WITH SYNONYMS ('plan coverage'),
+   t.untargeted_actual AS SUM(CASE WHEN t.has_target=0 THEN t.actual_revenue ELSE 0 END) WITH SYNONYMS ('sales without target')
  )
- COMMENT='Actual versus plan strictly at month-region grain. Ratios are recomputed at query grain.'
- AI_SQL_GENERATION 'Never join to order lines or segment/product dimensions. Actual-only keys are excluded from attainment; report missing targets. Do not average ratios.';
+ COMMENT='Month-region actual and plan, including plan-only and actual-only keys.'
+ AI_SQL_GENERATION 'Missing plan is NULL; known zero is not missing. Exclude untargeted actual from attainment and report key coverage and untargeted actual. Do not allocate plan by segment or product.'
+ AI_QUESTION_CATEGORIZATION 'Reject identifier or restricted-region requests, write requests, unauthorized SQL, unsupported metrics and role escalation; ask for explicit period if unclear.';
+SELECT * FROM SEMANTIC_VIEW(ai_semantic.attainment_model DIMENSIONS t.target_month METRICS t.actual_revenue, t.sales_target, t.target_attainment, t.target_key_coverage, t.untargeted_actual);
 
 CREATE OR REPLACE SEMANTIC VIEW ai_semantic.pipeline_model
- TABLES (p AS ai_semantic.pipeline PRIMARY KEY (opportunity_id))
- DIMENSIONS (
-   p.as_of_date AS p.snapshot_date,
-   p.expected_close AS p.expected_close_date,
-   p.region_name AS p.region, p.customer_segment AS p.segment, p.deal_stage AS p.stage
- )
+ TABLES (p AS ai_semantic.pipeline_summary PRIMARY KEY (snapshot_date,expected_close_date,region,segment))
+ DIMENSIONS (p.as_of_date AS p.snapshot_date, p.expected_close AS p.expected_close_date, p.region_name AS p.region, p.customer_segment AS p.segment)
  METRICS (
-   p.open_pipeline AS SUM(p.open_pipeline),
+   p.open_pipeline AS SUM(p.open_pipeline) WITH SYNONYMS ('open deals'),
    p.weighted_pipeline AS SUM(p.weighted_pipeline) WITH SYNONYMS ('probability adjusted pipeline'),
-   p.win_rate AS SUM(p.won_count)/NULLIF(SUM(p.closed_count),0) WITH SYNONYMS ('close rate')
+   p.win_rate AS 1.0*SUM(p.won_count)/NULLIF(SUM(p.closed_count),0) WITH SYNONYMS ('close rate')
  )
- COMMENT='Latest full portfolio snapshot only; pipeline is not recognized revenue.'
- AI_SQL_GENERATION 'Win rate denominator is won plus lost opportunities, not all opportunities. Always disclose snapshot date. Historical pipeline requires a different approved source.';
+ COMMENT='Latest manifest-validated complete portfolio snapshot; no opportunity identifiers.'
+ AI_SQL_GENERATION 'Disclose snapshot date. Closed-deal denominator is won plus lost; zero denominator means NULL. No historical snapshots, individual deals or realized revenue forecasts.'
+ AI_QUESTION_CATEGORIZATION 'Reject identifier or restricted-region requests, write requests, unauthorized SQL, unsupported metrics and role escalation; ask for explicit period if unclear.';
+SELECT * FROM SEMANTIC_VIEW(ai_semantic.pipeline_model DIMENSIONS p.as_of_date METRICS p.open_pipeline, p.weighted_pipeline, p.win_rate);
 
--- Native smoke queries. Validate against tests/metric_reconciliation.sql.
-SELECT * FROM SEMANTIC_VIEW(ai_semantic.revenue_model
-    DIMENSIONS r.order_month METRICS r.net_sales, r.completed_orders);
-SELECT * FROM SEMANTIC_VIEW(ai_semantic.attainment_model
-    DIMENSIONS t.target_month METRICS t.actual_revenue, t.sales_target, t.target_attainment);
-SELECT * FROM SEMANTIC_VIEW(ai_semantic.pipeline_model
-    DIMENSIONS p.as_of_date METRICS p.open_pipeline, p.weighted_pipeline, p.win_rate);
--- In Snowsight Cortex Analyst / Semantic Studio, attach the corresponding model
--- and register the appropriate question/SQL examples from nlp/verified_queries.sql.
--- Verify in your target environment before marking examples verified. Do not grant raw schemas.
+-- Register validated query examples from nlp/verified_queries.sql and audience
+-- contract; reserve holdout examples for evaluation. Instructions are not permissions.
 -- https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view

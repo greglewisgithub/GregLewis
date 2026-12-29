@@ -1,42 +1,37 @@
-# Power BI: semantic model and Copilot
+# Power BI: aggregate semantic model and Copilot
 
-Connect using the supported Snowflake, Azure Databricks or Databricks SQL connector. Select Import or DirectQuery based on security, latency and refresh requirements. For the local PostgreSQL demo, use the PostgreSQL connector in Import mode.
+Use the supported Snowflake, Databricks or PostgreSQL connector. Load four separate approved aggregate views: Revenue = revenue_monthly, Product = revenue_product, Target = target_attainment, Pipeline = pipeline_summary. Never load order-line or opportunity detail, or physically join subject facts. Use validated conformed dimensions if a cross-subject report is required.
 
-Load the three SQL consumption views as separate tables: Revenue, TargetAttainment and Pipeline. Do not create fact-to-fact joins. Keep these three report subject areas separate unless an explicit conformed date or region dimension with one-to-many single-direction relationships is supplied. Target does not support product or segment. Pipeline date is a snapshot date, not order date.
+## DAX measures
 
-## Explicit DAX measures
-
-Define these measures on the indicated table. Hide the raw amount/flag fields from report authors after validation. Use currency formats and percentage formats, not text conversion. Set the aggregation of identifiers to Do not summarize.
-
-    -- Revenue table
+    -- Revenue (non-product order cohorts)
     Net Revenue = SUM(Revenue[net_revenue])
     Gross Revenue = SUM(Revenue[gross_revenue])
-    Completed Orders = DISTINCTCOUNT(Revenue[order_id])
+    Completed Orders = SUM(Revenue[completed_orders])
     Average Order Value = DIVIDE([Net Revenue], [Completed Orders])
-
-    -- TargetAttainment table
-    Actual Revenue = SUM(TargetAttainment[actual_revenue])
-    Sales Target = SUM(TargetAttainment[target_amount])
-    Actual with Target = CALCULATE([Actual Revenue], TargetAttainment[has_target] = 1)
+    -- Product (dollars only)
+    Product Net Revenue = SUM(Product[net_revenue])
+    -- Target
+    Actual Revenue = SUM(Target[actual_revenue])
+    Sales Target = SUM(Target[target_amount])
+    Actual with Target = CALCULATE([Actual Revenue], Target[has_target] = 1)
     Target Attainment = DIVIDE([Actual with Target], [Sales Target])
-    Variance = SUM(TargetAttainment[variance_amount])
-
-    -- Pipeline table
+    Target Key Coverage = DIVIDE(SUM(Target[has_target]), COUNTROWS(Target))
+    Untargeted Actual = CALCULATE([Actual Revenue], Target[has_target] = 0)
+    Variance = SUM(Target[variance_amount])
+    -- Pipeline
     Open Pipeline = SUM(Pipeline[open_pipeline])
     Weighted Pipeline = SUM(Pipeline[weighted_pipeline])
     Win Rate = DIVIDE(SUM(Pipeline[won_count]), SUM(Pipeline[closed_count]))
     As Of Date = MAX(Pipeline[snapshot_date])
 
-## AI setup and testing
+Use explicit measure formats and hide unneeded columns. Keep Product orders/AOV and Target product/segment unsupported. Explain missing plan versus zero, show target coverage and snapshot date. Do not treat BLANK ratios as zero.
 
-1. Mark the three subject areas clearly, add measure/field descriptions from the SQL metric registry, and set currency/date formats. Add synonyms from the registry where supported.
-2. Use Prep data for AI to select relevant fields, hide unneeded columns and enter instructions: "Revenue means net completed USD sales. Target is only at month-region grain; never attribute it to product. Always identify pipeline snapshot date. Ask if requested scope is unclear."
-3. Build a revenue-by-month visual, target vs actual by region/month and latest pipeline card. Configure verified answers using the corresponding question phrases in nlp/benchmark_questions.csv; validate the visuals against the SQL results before approval.
-4. Test with Copilot on a workspace with the necessary licensing and tenant configuration. Mark the semantic model approved only after reconciliation and security review.
-5. For Import mode, enforce and test model RLS; do not assume warehouse user permissions propagate to consumers of a cached extract. For DirectQuery verify effective identity and connector-specific SSO behavior.
+## Enforced audience and Copilot preparation
 
-Expected fixture: January $1,180 net; February $1,365; total $2,545; target $4,000, 63.625% attainment; latest weighted pipeline $700.
+Create a separate East semantic model loading ONLY corresponding *_east views, under the restricted warehouse identity. Do not load enterprise views into its cache or share the enterprise model with restricted users. Import mode needs tested workspace/model permissions and RLS where applicable; source permissions do not propagate through cached datasets. Test DirectQuery effective identity, sharing, Build/export rights and refresh credentials.
 
-This is a reproducible semantic model authoring specification, not an exported PBIX or a claim of a live Copilot deployment.
+Use Prep data for AI, select approved fields, add registry definitions/synonyms and subject_contract policy 2.0 instructions. Register verified answers from training prompts after validating actual visuals. Test holdouts with enterprise and restricted identities, deny write/role-override requests, and compare totals before approval. No live Copilot deployment or exported PBIX claimed.
 
-Official reference: https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai
+Expected total net $2,545; East only $1,485; plan $4,000; attainment 63.625%; latest complete weighted pipeline $700 (2026-02-28).
+Reference: https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai

@@ -1,25 +1,21 @@
 # Design decisions and lineage
 
-## Layers
+Bronze versioned CRM/ERP/finance + portfolio manifest -> Silver canonical source keys -> Gold facts and conformed dimensions -> private detail views -> governed aggregate subjects -> native Snowflake/Databricks models / BI -> grounded AI. PostgreSQL reference, deployable lakehouse layout.
 
-| Layer | Warehouse | Lakehouse | Responsibility |
-|---|---|---|---|
-| Bronze | ai_bronze source tables | Delta raw tables | Retain source corrections and snapshots |
-| Silver | ai_silver views | Cleansed SQL views/tables | Latest version, canonical keys, casing |
-| Gold | ai_gold facts/dimensions | Curated Delta products | Stable grains, business rules |
-| Semantic | ai_semantic views | SQL/metric views | Certified subject areas and aggregation |
-| Governance | ai_governance registry | Unity Catalog metadata + contracts | Terms, sources, access, testing |
+| Subject | Declared grain | Rule |
+|---|---|---|
+| Revenue detail (private) | order + line | Completed USD only; latest revision |
+| Revenue monthly | month, region, segment | Disjoint distinct order cohorts; SUM counts |
+| Revenue product | month, region, segment, product | Dollars only; orders can span products |
+| Target attainment | month, region | Aggregate actual BEFORE join to plan |
+| Pipeline detail (private) | opportunity, snapshot | Latest manifest-validated complete date |
+| Pipeline summary | snapshot, expected close date, region, segment | Summed open, weighted, won/closed counts |
+| East variants | identical approved grain | Fixed East scope only |
 
-## Grain and lineage
+Target-only and actual-only keys survive a union of keys. Missing target = NULL, known zero remains zero, denominator zero = NULL; disclose key coverage and untargeted sales. Win rate uses closed deals and is NULL if no closed deals. The fixture has a newer LOADING portfolio manifest that is deliberately excluded. A COMPLETE manifest mismatch fails the release gate. Source revision ties, orphan IDs, mixed order cohorts and unsupported currency/amounts fail validation rather than being silently published.
 
-- CRM customers -> stg_customers -> dim_customer; one current version per customer.
-- ERP order lines -> stg_order_lines -> fct_order_line -> revenue; order_id + line_id. Distinct completed order count is non-additive by product. Gross, discounts and returns are recognized only for completed lines.
-- Finance target -> stg_targets -> fct_sales_target -> target_attainment. Aggregate revenue independently to month + region BEFORE joining to target. Preserve plan-only and actual-only keys; do not invent product-level budget. Calculate attainment on target-covered keys with aggregate denominator, not average of row rates.
-- CRM opportunity snapshot -> stg_opportunities -> fct_opportunity -> pipeline. Grain opportunity + snapshot date in Gold; semantic layer chooses the one latest portfolio cutoff. Historical analysis must explicitly use historical data. Win rate = won / closed; probability-weighted open pipeline is not sales.
-- Registry -> platform-specific model field descriptions and definitions -> verified questions and tests. All consumers reconcile with the same SQL fixture; no native semantic metadata is assumed to automatically transfer between vendors.
+## Access and AI governance
 
-## Security and operations
+Private detail objects retain transaction IDs for reconciliation; approved subjects have no customer, order, line or opportunity IDs. PostgreSQL ai_demo_reader is enterprise aggregate only; ai_east_reader sees four East sources and scoped subject contract. Separate contexts/caches/BI models prevent cross-region exposure; no role escalation or reconstructing withheld totals. Grants and actual impersonated checks enforce database access, not prompt text. Small commercial cohorts may still reveal facts; this is not anonymization. Review inherited/access rights, identity isolation, query limits, audits, exports and data owner approval in production.
 
-Sources are synthetic. Real production data requires data classification, least privilege and audit logging. Use the optional SQL access pattern as a starting point, then implement identity-aware roles/row policies/masking on each engine and BI model. Test both denied and granted identities, and enforce downstream extract permissions. The agent is not a security boundary.
-
-The example uses Type 1 customer attributes, USD only, three fixed months, editable synthetic seed data and full portfolio snapshots. Real-world changes require data contracts, version ordering/tie controls, SCD2 where relevant, data freshness SLAs, source reconciliation, incremental materialization and enterprise calendar/currency policies. The certified KPI owner approves metric changes; engineering runs tests and verifies AI answers before release. No third-party client code or real business data is represented.
+Metric registry + audience/subject_contract policy 2.0 + canonical reference SQL, training and holdout prompts define source/grain/time/release rules. Every metric change requires baseline, mutation, role and actual platform AI revalidation. Do not claim a live LLM accuracy score without executing the native models. Source data is synthetic, Type 1 customer dimension and fixed USD/calendar. Use effective dating, currency controls, snapshot manifests and incremental materialization as appropriate for production.
