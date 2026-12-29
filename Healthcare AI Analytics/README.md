@@ -52,4 +52,4 @@ These are illustrative operational indicators, NOT official CMS, HEDIS, risk-adj
 
 ## Validation scope
 
-The core executed twice using SQLite compatibility adaptations (flattened schema names, replace-view syntax and calendar intervals). Both suites returned no violations; all 15 canonical queries matched expected results; five equivalent mutation scenarios passed, then fixture totals were restored. Actual PostgreSQL validation uses the included deployment/CI path. Native cloud compilation, permissions and LLM answers require target workspace testing; no such live accuracy or compliance is claimed.
+Local SQLite compatibility runs passed twice, including all 15 canonical outputs and five equivalent mutation scenarios. PostgreSQL 16 [GitHub Actions validation passed](https://github.com/greglewisgithub/GregLewis/actions/runs/52428233444): two deployments, baseline and rollback mutation tests, role assertions, actual allowed/denied access and canonical SQL execution. Native cloud compilation, permissions and LLM accuracy require workspace testing; no clinical compliance is claimed.
