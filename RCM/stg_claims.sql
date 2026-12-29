@@ -49,7 +49,7 @@ cleaned AS (
     WHERE claim_id IS NOT NULL
 )
 
---SELECT * FROM cleaned;
+SELECT * FROM cleaned;
 
 -- Create indexes for performance
 CREATE INDEX idx_stg_claims_claim_id ON staging.stg_claims(claim_id);

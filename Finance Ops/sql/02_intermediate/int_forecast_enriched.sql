@@ -17,7 +17,7 @@ WITH base AS (
         best_case_amount,
         pipeline_amount,
         _loaded_at,
-        DATE_PART('day', forecast_month - snapshot_date) AS days_to_period_start
+        (forecast_month - snapshot_date) AS days_to_period_start
     FROM staging.stg_forecast_snapshots
 )
 SELECT

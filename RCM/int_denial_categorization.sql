@@ -61,7 +61,7 @@ denial_analysis AS (
         END AS financial_impact_tier,
         
         -- Resolution metrics
-        EXTRACT(DAY FROM (COALESCE(d.resolution_date, CURRENT_DATE) - d.denial_date))::INTEGER 
+        (COALESCE(d.resolution_date, CURRENT_DATE)::date - d.denial_date::date) 
             AS days_to_resolution,
         
         CASE 
@@ -72,14 +72,14 @@ denial_analysis AS (
         
         -- Time-based flags
         CASE 
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - d.denial_date)) > 90 
+            WHEN (CURRENT_DATE::date - d.denial_date::date) > 90 
                 AND d.denial_status = 'Open' 
             THEN 1 
             ELSE 0 
         END AS is_aged_open_denial,
         
         CASE 
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - d.denial_date)) > 120 
+            WHEN (CURRENT_DATE::date - d.denial_date::date) > 120 
                 AND d.denial_status = 'Open' 
             THEN 1 
             ELSE 0 
@@ -100,7 +100,7 @@ denial_analysis AS (
     LEFT JOIN claims c ON d.claim_id = c.claim_id
 )
 
---SELECT * FROM denial_analysis;
+SELECT * FROM denial_analysis;
 
 -- Indexes
 CREATE INDEX idx_int_denials_denial_id ON intermediate.int_denial_categorization(denial_id);

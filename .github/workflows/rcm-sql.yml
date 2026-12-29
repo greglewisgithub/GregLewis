@@ -1,0 +1,71 @@
+name: RCM SQL acceptance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'RCM/**'
+      - '.github/workflows/rcm-sql.yml'
+  pull_request:
+    paths:
+      - 'RCM/**'
+      - '.github/workflows/rcm-sql.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: legacy_ci
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo_ci_only
+        options: >-
+          --health-cmd "pg_isready -U demo -d legacy_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      # Disposable service container; no production secrets or external connections.
+      DATABASE_URL: postgresql://demo:demo_ci_only@127.0.0.1:5432/legacy_ci
+    defaults:
+      run:
+        working-directory: 'RCM'
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Load synthetic fixture
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/ci_fixture.sql
+      - name: Validate models and repeat deployment
+        run: |
+          for pass in 1 2; do
+            for file in stg_claims.sql stg_denials.sql stg_payments.sql int_claims_enriched.sql int_denial_categorization.sql fct_claims_lifecycle.sql fct_denial_analytics.sql metrics_rcm_daily.sql; do
+              psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$file"
+            done
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f denial_root_cause_priority.sql
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f data_quality_tests.sql
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/ci_assertions.sql
+          done
+      - name: Verify invalid data fails quality checks
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "INSERT INTO analytics.fct_claims_lifecycle SELECT * FROM analytics.fct_claims_lifecycle LIMIT 1"
+          if psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f data_quality_tests.sql; then
+            echo "ERROR: Duplicate claim was not rejected"
+            exit 1
+          fi

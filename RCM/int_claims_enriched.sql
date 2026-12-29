@@ -117,22 +117,22 @@ enriched AS (
         END AS is_first_pass_paid,
         
         -- Days calculations
-        EXTRACT(DAY FROM (COALESCE(cp.first_payment_date, CURRENT_DATE) - c.claim_submitted_date))::INTEGER 
+        (COALESCE(cp.first_payment_date, CURRENT_DATE)::date - c.claim_submitted_date::date) 
             AS days_to_payment,
         
-        EXTRACT(DAY FROM (c.claim_submitted_date - c.service_date))::INTEGER 
+        (c.claim_submitted_date::date - c.service_date::date) 
             AS days_to_submission,
         
         -- Current AR age
-        EXTRACT(DAY FROM (CURRENT_DATE - c.claim_submitted_date))::INTEGER 
+        (CURRENT_DATE::date - c.claim_submitted_date::date) 
             AS current_ar_age,
         
         -- AR aging bucket
         CASE
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - c.claim_submitted_date)) <= 30 THEN '0-30'
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - c.claim_submitted_date)) <= 60 THEN '31-60'
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - c.claim_submitted_date)) <= 90 THEN '61-90'
-            WHEN EXTRACT(DAY FROM (CURRENT_DATE - c.claim_submitted_date)) <= 120 THEN '91-120'
+            WHEN (CURRENT_DATE::date - c.claim_submitted_date::date) <= 30 THEN '0-30'
+            WHEN (CURRENT_DATE::date - c.claim_submitted_date::date) <= 60 THEN '31-60'
+            WHEN (CURRENT_DATE::date - c.claim_submitted_date::date) <= 90 THEN '61-90'
+            WHEN (CURRENT_DATE::date - c.claim_submitted_date::date) <= 120 THEN '91-120'
             ELSE '120+'
         END AS aging_bucket,
         
@@ -147,7 +147,7 @@ enriched AS (
     LEFT JOIN providers prov ON c.rendering_provider_id = prov.provider_id
 )
 
---SELECT * FROM enriched;
+SELECT * FROM enriched;
 
 -- Indexes for performance
 CREATE INDEX idx_int_claims_claim_id ON intermediate.int_claims_enriched(claim_id);

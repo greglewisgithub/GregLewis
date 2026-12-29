@@ -70,7 +70,7 @@ BEGIN
     FROM claims_denied c, denials_total d;
     
     IF mismatch_pct > 0.01 THEN  -- Allow 1% variance
-        RAISE EXCEPTION 'Data Quality Failure: Denial amounts mismatch by %% between tables', mismatch_pct * 100;
+        RAISE EXCEPTION 'Data Quality Failure: Denial amounts mismatch by % percent between tables', mismatch_pct * 100;
     ELSE
         RAISE NOTICE 'PASS: Denial amounts match between fact tables';
     END IF;
@@ -110,9 +110,9 @@ BEGIN
         growth_rate := (current_count - yesterday_count)::NUMERIC / NULLIF(yesterday_count, 0);
         
         IF growth_rate > 0.50 OR growth_rate < -0.10 THEN
-            RAISE WARNING 'Anomaly: Row count changed by %% from yesterday', growth_rate * 100;
+            RAISE WARNING 'Anomaly: Row count changed by % percent from yesterday', growth_rate * 100;
         ELSE
-            RAISE NOTICE 'PASS: Row count growth within expected range (%%)', growth_rate * 100;
+            RAISE NOTICE 'PASS: Row count growth within expected range (% percent)', growth_rate * 100;
         END IF;
     END IF;
 END $$;
@@ -128,7 +128,7 @@ BEGIN
     WHERE c.claim_id IS NULL;
     
     IF orphan_count > 0 THEN
-        RAISE WARNING 'Data Quality Warning: % denials have no matching claim', orphan_count;
+        RAISE EXCEPTION 'Data Quality Failure: % denials have no matching claim', orphan_count;
     ELSE
         RAISE NOTICE 'PASS: All denials have matching claims';
     END IF;

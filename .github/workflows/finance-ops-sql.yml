@@ -1,0 +1,78 @@
+name: Finance Ops SQL acceptance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Finance Ops/**'
+      - '.github/workflows/finance-ops-sql.yml'
+  pull_request:
+    paths:
+      - 'Finance Ops/**'
+      - '.github/workflows/finance-ops-sql.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: legacy_ci
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo_ci_only
+        options: >-
+          --health-cmd "pg_isready -U demo -d legacy_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      # Disposable service container; no production secrets or external connections.
+      DATABASE_URL: postgresql://demo:demo_ci_only@127.0.0.1:5432/legacy_ci
+    defaults:
+      run:
+        working-directory: 'Finance Ops'
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Load synthetic fixture
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/ci_fixture.sql
+      - name: Validate models and repeat deployment
+        run: |
+          check_quality() {
+            local violations
+            violations=$(psql "$DATABASE_URL" -X -Atq -v ON_ERROR_STOP=1 -f tests/data_quality_tests.sql) || return 1
+            if [[ -n "$violations" ]]; then
+              printf '%s\n' "$violations"
+              return 1
+            fi
+          }
+          for pass in 1 2; do
+            for file in sql/01_staging/*.sql sql/02_intermediate/*.sql sql/03_marts/*.sql; do
+              psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$file"
+            done
+            check_quality
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/schema_tests.sql
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/ci_assertions.sql
+          done
+          # Negative control: deliberately introduce a violation in the disposable database.
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "UPDATE analytics.fct_bookings_attainment SET quota_amount=-1"
+          if check_quality; then
+            echo "ERROR: Data quality gate accepted invalid data"
+            exit 1
+          fi

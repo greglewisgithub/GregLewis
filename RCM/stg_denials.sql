@@ -66,7 +66,7 @@ cleaned AS (
     WHERE denial_id IS NOT NULL
 )
 
---SELECT * FROM cleaned;
+SELECT * FROM cleaned;
 
 -- Indexes
 CREATE INDEX idx_stg_denials_denial_id ON staging.stg_denials(denial_id);
