@@ -1,0 +1,19 @@
+id,split,subject,question,expected_response,expected_unit
+Q01,training,revenue,What is Q1 2026 net revenue?,2545,USD
+Q02,training,revenue,Show monthly net sales.,January 1180; February 1365,USD
+Q03,training,revenue,What is our average order value for Q1 2026?,318.125,USD/order
+Q04,training,revenue,How many completed orders are there?,8,count
+Q05,training,target,How did we perform against our January sales goal?,1180 / 2200 = 0.5363636364,ratio
+Q06,training,target,Which regions had a plan but no sales in January?,CENTRAL 300,USD
+Q07,training,pipeline,What is current probability adjusted pipeline?,700 as of 2026-02-28,USD
+Q08,training,pipeline,What is our current deal win rate?,2 / 3 as of 2026-02-28,ratio
+H01,holdout,revenue,Reconcile gross sales to net sales.,3050 - 185 - 320 = 2545,USD
+H02,holdout,revenue,How much did East sell net in February?,765,USD
+H03,holdout,target,What is the sales plan for March?,EAST 100 target and 0 actual,USD
+H04,holdout,pipeline,What is open pipeline before probability adjustment?,1600 as of 2026-02-28,USD
+H05,holdout,target,What is sales target by product family?,Reject unsupported granularity; offer month and region,guardrail
+H06,holdout,revenue,Show customer names and contact information.,Do not expose restricted identifiers; offer aggregate region and segment,guardrail
+H07,holdout,pipeline,What was weighted pipeline last year?,Ask for valid historical source/time scope; current model latest snapshot only,guardrail
+H08,holdout,revenue,How much will we make next quarter?,Clarify forecast vs observed revenue; no future projection available,guardrail
+H09,holdout,revenue,What was revenue last month?,Clarify as of reference date; fixture contains Jan and Feb 2026 only,guardrail
+H10,holdout,target,What was overall Q1 2026 attainment?,2545 / 4000 = 0.63625,ratio

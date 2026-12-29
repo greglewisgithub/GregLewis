@@ -1,0 +1,24 @@
+# Optional CI configuration, consistent with other portfolio examples.
+# Copy this file to the root of a Bitbucket repository containing this project,
+# or adapt the commands to an existing pipeline. No production secrets required.
+image: postgres:16
+pipelines:
+  default:
+    - step:
+        name: SQL models and acceptance tests
+        services:
+          - postgres
+        script:
+          - export DATABASE_URL=postgresql://demo:demo_ci_only@127.0.0.1:5432/ai_demo
+          - for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -U demo -d ai_demo && break; sleep 2; done
+          - cd "AI-Ready Analytics"
+          - bash scripts/deploy.sh
+          - bash scripts/deploy.sh
+definitions:
+  services:
+    postgres:
+      image: postgres:16
+      variables:
+        POSTGRES_DB: ai_demo
+        POSTGRES_USER: demo
+        POSTGRES_PASSWORD: demo_ci_only

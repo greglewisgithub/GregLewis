@@ -76,6 +76,17 @@ The `Finance Ops` project bridges pipeline planning to realized outcomes through
 - [`Finance Ops/sql/03_marts/metrics_financeops_monthly.sql`](./Finance%20Ops/sql/03_marts/metrics_financeops_monthly.sql)
 - [`Finance Ops/scripts/deploy_financeops.sh`](./Finance%20Ops/scripts/deploy_financeops.sh)
 
+### 4) AI-ready enterprise analytics and semantic modeling
+The [`AI-Ready Analytics`](./AI-Ready%20Analytics/) project demonstrates SQL-first preparation of warehouse and lakehouse data for governed AI and natural-language business reporting. It includes layered synthetic CRM, ERP and finance models; grain-safe revenue, target and pipeline semantics; a metric registry; native Snowflake and Databricks semantic definitions; and Power BI/Tableau authoring specifications. Reference questions, expected answers and SQL acceptance tests demonstrate how to validate AI-driven reporting before release.
+
+**Representative assets:**
+- [Grain-safe actual vs target semantic view](./AI-Ready%20Analytics/sql/03_semantic/target_attainment.sql)
+- [Business metric registry](./AI-Ready%20Analytics/sql/03_semantic/metric_registry.sql)
+- [Snowflake semantic views](./AI-Ready%20Analytics/platforms/snowflake/semantic_views.sql)
+- [Databricks metric views](./AI-Ready%20Analytics/platforms/databricks/metric_views.sql)
+- [Natural-language evaluation questions](./AI-Ready%20Analytics/nlp/benchmark_questions.csv)
+- [SQL metric reconciliation tests](./AI-Ready%20Analytics/tests/metric_reconciliation.sql)
+
 ---
 
 ## Leadership lens: what businesses should see here
@@ -130,6 +141,7 @@ That is the level where I add the most value: connecting strategy, process, anal
 | Data quality management | SQL-based data quality tests and monitoring inserts |
 | Deployment discipline | Shell-based deployment scripts and Bitbucket pipeline definitions |
 | Executive reporting readiness | Aggregations at daily, weekly, monthly, and quarterly grains |
+| AI-ready semantic modeling | Governed SQL metric contracts, native Snowflake and Databricks semantics, BI integration and natural-language benchmarks |
 
 ---
 
@@ -137,6 +149,10 @@ That is the level where I add the most value: connecting strategy, process, anal
 
 ```text
 GregLewis/
+├── AI-Ready Analytics/
+│   ├── warehouse/lakehouse SQL layers and governed semantic views
+│   ├── native platform models and BI integration specifications
+│   └── natural-language query benchmarks, governance and SQL tests
 ├── Finance Ops/
 │   ├── staging + intermediate + mart SQL for forecast / quota / budget / actuals
 │   ├── data quality and schema tests
