@@ -1,0 +1,23 @@
+# Optional Bitbucket reference (copy to repository root when using Bitbucket).
+image: postgres:16
+pipelines:
+  default:
+    - step:
+        name: Healthcare SQL acceptance
+        services:
+          - postgres
+        script:
+          - export DATABASE_URL=postgresql://demo:demo_ci_only@127.0.0.1:5432/hc_demo
+          - for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -U demo -d hc_demo && break; sleep 2; done
+          - cd "Healthcare AI Analytics"
+          - bash scripts/deploy.sh
+          - bash scripts/deploy.sh
+          - psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/04_governance/postgres_access.sql
+definitions:
+  services:
+    postgres:
+      image: postgres:16
+      variables:
+        POSTGRES_DB: hc_demo
+        POSTGRES_USER: demo
+        POSTGRES_PASSWORD: demo_ci_only

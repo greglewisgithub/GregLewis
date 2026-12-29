@@ -87,6 +87,21 @@ The [`AI-Ready Analytics`](./AI-Ready%20Analytics/) project demonstrates SQL-fir
 - [Natural-language evaluation questions](./AI-Ready%20Analytics/nlp/benchmark_questions.csv)
 - [SQL metric reconciliation tests](./AI-Ready%20Analytics/tests/metric_reconciliation.sql)
 
+### 5) Healthcare intelligence and AI-ready clinical analytics
+The [`Healthcare AI Analytics`](./Healthcare%20AI%20Analytics/) project integrates synthetic EHR, payer eligibility, clinical observations and claim-line data into governed SQL semantic products. It demonstrates source identity reconciliation, time-specific payer/provider attribution, utilization, an illustrative 30-day readmission proxy, HbA1c test evidence, and financial claim analytics. Aggregate-only data products, separated access roles, native Snowflake/Databricks metric definitions, Power BI/Tableau authoring recipes and natural-language evaluation questions support trusted AI-enabled reporting.
+
+**Representative assets:**
+- [Cross-facility readmission cohort and censoring](./Healthcare%20AI%20Analytics/sql/02_marts/fct_readmissions.sql)
+- [Clinical terminology and lab evidence](./Healthcare%20AI%20Analytics/sql/01_staging/stg_clinical.sql)
+- [Governed healthcare metric registry](./Healthcare%20AI%20Analytics/sql/03_semantic/metric_registry.sql)
+- [Audience access-control SQL](./Healthcare%20AI%20Analytics/sql/04_governance/postgres_access.sql)
+- [Native Snowflake semantic views](./Healthcare%20AI%20Analytics/platforms/snowflake/semantic_views.sql)
+- [Databricks metric views](./Healthcare%20AI%20Analytics/platforms/databricks/metric_views.sql)
+- [SQL adversarial tests and rollback](./Healthcare%20AI%20Analytics/tests/adversarial.sql)
+- [Natural-language benchmarks](./Healthcare%20AI%20Analytics/nlp/benchmark_questions.csv)
+
+This is a synthetic reference implementation, not an official CMS/HEDIS measure calculation or production PHI/AI deployment.
+
 ---
 
 ## Leadership lens: what businesses should see here
@@ -142,6 +157,7 @@ That is the level where I add the most value: connecting strategy, process, anal
 | Deployment discipline | Shell-based deployment scripts and Bitbucket pipeline definitions |
 | Executive reporting readiness | Aggregations at daily, weekly, monthly, and quarterly grains |
 | AI-ready semantic modeling | Governed SQL metric contracts, native Snowflake and Databricks semantics, BI integration and natural-language benchmarks |
+| AI-ready healthcare intelligence | Time-aware eligibility, clinical terminology, readmission follow-up, aggregated clinical and claim analytics, audience permissions and adversarial validation |
 
 ---
 
@@ -158,6 +174,10 @@ GregLewis/
 │   ├── data quality and schema tests
 │   ├── deployment automation
 │   └── Bitbucket pipeline configuration
+├── Healthcare AI Analytics/
+│   ├── synthetic EHR, payer and claim SQL models
+│   ├── clinical/financial semantic products and access patterns
+│   └── native AI/BI adapters, reconciliation and mutation tests
 ├── RCM/
 │   ├── staging + intermediate + mart SQL for claims / denials / payments
 │   ├── data quality tests

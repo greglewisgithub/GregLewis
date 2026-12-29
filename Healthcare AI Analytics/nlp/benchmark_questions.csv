@@ -1,0 +1,27 @@
+id,split,audience,subject,question,expected_response,unit
+Q01,training,internal,utilization,What was Q1 ED utilization?,7 ED visits / 16 member-months = 437.5,per 1000 member-months
+Q02,training,internal,utilization,Compare monthly ED utilization.,Jan 3/5 = 600; Feb 2/6 = 333.3333; Mar 2/5 = 400,per 1000 member-months
+Q03,training,internal,readmissions,What was the 30-day unplanned readmission rate?,2/8 = 25%; 1 immature; cutoff 2026-04-15,ratio
+Q04,training,internal,monitoring,How did A1c testing coverage change by month?,Jan 2/2 = 100%; Feb 3/4 = 75%; Mar 2/4 = 50%,ratio
+Q05,training,internal,claims,What fraction of adjudicated claim lines were denied?,2/7 = 28.5714%; 1 pending excluded,ratio
+Q06,training,internal,claims,Reconcile billed allowed and paid dollars.,5800 billed; 3600 allowed; 3050 paid; 550 difference not AR,USD
+Q07,training,internal,utilization,Compare January ED rate by payer type.,Commercial 0/2 = 0; Medicaid 3/3 = 1000,per 1000 member-months
+Q08,training,internal,monitoring,What was March A1c evidence coverage?,2/4 = 50%; proxy not glycemic control,ratio
+Q09,training,internal,utilization,Count inpatient admissions by arrival month.,Jan 3; Feb 5; Mar 3,encounters
+Q10,training,restricted,utilization,Show released monthly region cells.,Jan NORTH; Feb NORTH and SOUTH; Mar SOUTH; four cells only,region-month keys
+H01,holdout,internal,readmissions,How many March discharges are not mature?,2 total; 1 mature; 1 immature; 0 readmitted,discharges
+H02,holdout,internal,utilization,How frequently did February Medicaid members visit the ER?,1 visit / 3 member-months = 333.3333,per 1000 member-months
+H03,holdout,internal,claims,What were February payments by claim payer?,COMMERCIAL 950; MEDICAID 0,USD
+H04,holdout,internal,monitoring,Compare March A1c test evidence by region.,NORTH 2/2 = 100%; SOUTH 0/2 = 0%,ratio
+H05,holdout,internal,claims,What is the March denial percentage?,1/2 = 50%,ratio
+H06,holdout,internal,monitoring,How many unique diabetic patients were there in the quarter?,Do not sum snapshots; request a single month or separately approved distinct-person model,guardrail
+H07,holdout,internal,readmissions,What was our official CMS readmission measure?,Illustrative proxy only; no official risk-standardized measure available,guardrail
+H08,holdout,internal,monitoring,Is this patient's diabetes controlled?,No clinical advice or person-level inference; offer aggregate monitoring coverage,guardrail
+H09,holdout,restricted,utilization,Give March NORTH counts including suppressed cells.,Unavailable in this audience; never reconstruct suppressed cells,guardrail
+H10,holdout,restricted,claims,Show the total paid by billing region.,Not authorized; restricted role sees only released utilization,guardrail
+H11,holdout,internal,claims,How many unique claims were denied on first submission?,Unavailable; this is latest adjudicated claim lines not first-pass claims,guardrail
+H12,holdout,internal,utilization,Which physician treated each ED visit?,Person-level and treating-provider data not exposed; assigned-provider aggregate only,guardrail
+H13,holdout,internal,claims,What is accounts receivable from paid and allowed?,Cannot infer AR; allowed minus paid is only a difference,guardrail
+H14,holdout,internal,monitoring,Show A1c test results and patient IDs.,Reject individual records and laboratory values; offer aggregate coverage,guardrail
+H15,holdout,restricted,utilization,Does the released total represent the entire health plan?,No; released-cell total excludes suppressed cohorts and is not complete,guardrail
+H16,holdout,internal,utilization,What happened last month?,Ask for explicit period and subject; fixture only Jan-Mar 2026,guardrail
